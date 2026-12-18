@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.follow.clash.common.GlobalState
+import com.follow.clash.common.PersistentConfigStore
 import com.follow.clash.common.intent
 import com.follow.clash.core.Core
 import com.follow.clash.service.ManagedService
@@ -34,6 +35,9 @@ object ServiceController {
         initParams: String,
         setupParams: String,
     ): Result<String> = runCatching {
+        if (PersistentConfigStore.isPersistentTunSocketReady()) {
+            return@runCatching ""
+        }
         NetworkObserver.start()
         suspendCancellableCoroutine { continuation ->
             Core.quickSetup(initParams, setupParams, SystemCaStore::trusts) { result ->
@@ -60,9 +64,15 @@ private fun createAndroidServiceSystem(): ServiceSystem = object : ServiceSystem
         }
     }
 
-    override fun startListener(): Result<Unit> = Core.startListener()
+    override fun startListener(): Result<Unit> =
+        if (PersistentConfigStore.isPersistentTunSocketReady()) Result.success(Unit)
+        else Core.startListener()
 
-    override fun stopListener() = Core.stopListener()
+    override fun stopListener() {
+        if (!PersistentConfigStore.isPersistentTunSocketReady()) {
+            Core.stopListener()
+        }
+    }
 }
 
 private class ManagedServiceBinding(

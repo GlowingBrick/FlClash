@@ -5347,4 +5347,35 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get persistentProxy => 'Root Persistent Proxy';
+
+  @override
+  String get persistentProxyDesc =>
+      'Run an independent TPROXY core as root without VPN icon';
+
+  @override
+  String get persistentProxyEnable => 'Enable Persistent Proxy';
+
+  @override
+  String get persistentProxyApps => 'Persistent Proxy Apps';
+
+  @override
+  String get persistentProxyBlockQuic => 'Block QUIC (UDP 443)';
+
+  @override
+  String get persistentProxyBlockIpv6 => 'Block IPv6 Leak';
+
+  @override
+  String get persistentProxyClean => 'Clean Rules & Stop Core';
+
+  @override
+  String get persistentProxyStatus => 'Runtime Status';
+
+  @override
+  String get persistentProxyRootUnavailable => 'Root access is unavailable';
+
+  @override
+  String get persistentProxyRunning => 'Root Active';
 }

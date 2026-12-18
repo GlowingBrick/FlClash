@@ -328,7 +328,7 @@ class _DesktopDashboard extends ConsumerWidget {
                 (1, NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
                 (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
               ]
-            : const [(2, VpnTile())];
+            : const [(1, VpnTile()), (1, PersistentProxyTile())];
         final summaries = row(const [
           (2, ConnectionStatsCard()),
           (2, ProxyGroupsSummaryCard()),

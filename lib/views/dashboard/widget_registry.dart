@@ -10,6 +10,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.networkSpeed => const NetworkSpeedCard(),
     DashboardWidget.outboundMode => const OutboundModeCard(),
     DashboardWidget.vpnButton => const VpnCard(),
+    DashboardWidget.persistentProxy => const PersistentProxyCard(),
     DashboardWidget.networkTakeover => const NetworkTakeoverCard(),
     DashboardWidget.serviceStatus => const ServiceStatusCard(),
     DashboardWidget.profiles => const ProfilesCard(),
@@ -25,6 +26,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.networkSpeed => AppGlyphs.speed,
     DashboardWidget.outboundMode => AppGlyphs.split,
     DashboardWidget.vpnButton => AppGlyphs.vpn,
+    DashboardWidget.persistentProxy => AppGlyphs.lock,
     DashboardWidget.networkTakeover => AppGlyphs.shuffle,
     DashboardWidget.serviceStatus => AppGlyphs.radar,
     DashboardWidget.profiles => AppGlyphs.profiles,
@@ -42,6 +44,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.networkSpeed => appLocalizations.networkSpeed,
       DashboardWidget.outboundMode => appLocalizations.outboundMode,
       DashboardWidget.vpnButton => 'VPN',
+      DashboardWidget.persistentProxy => appLocalizations.persistentProxy,
       DashboardWidget.networkTakeover => appLocalizations.networkTakeover,
       DashboardWidget.serviceStatus => appLocalizations.serviceStatus,
       DashboardWidget.profiles => appLocalizations.profile,
@@ -59,6 +62,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.currentOutbound => appLocalizations.currentOutboundDesc,
       DashboardWidget.connectionStats => appLocalizations.connectionStatsDesc,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfoDesc,
+      DashboardWidget.persistentProxy => appLocalizations.persistentProxyDesc,
       _ => null,
     };
   }

@@ -1543,5 +1543,15 @@
   "exitNodeNamed": "出口节点：{name}",
   "trustSubscription": "信任此订阅",
   "trustSubscriptionDesc": "信任后保留订阅里的入站，它们可能对局域网开放且没有认证。仅建议信任自己的配置或可信的订阅。",
-  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}"
+  "ignoredInbounds": "{count, plural, other{已忽略此订阅的 {count} 个入站，可在订阅设置中信任}}",
+  "persistentProxy": "Root 常驻透明代理",
+  "persistentProxyDesc": "以 Root 身份常驻运行独立 TPROXY 核心，无状态栏 VPN 图标",
+  "persistentProxyEnable": "启用常驻透明代理",
+  "persistentProxyApps": "常驻代理应用列表",
+  "persistentProxyBlockQuic": "阻断 QUIC (UDP 443)",
+  "persistentProxyBlockIpv6": "阻断 IPv6 流量防泄漏",
+  "persistentProxyClean": "强制清理规则并停止核心",
+  "persistentProxyStatus": "底层运行状态",
+  "persistentProxyRootUnavailable": "未检测到 Root 权限",
+  "persistentProxyRunning": "Root 常驻中"
 }

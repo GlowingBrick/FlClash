@@ -248,6 +248,34 @@ class ProxiesAction extends _$ProxiesAction {
         _pendingSelectedRollback.remove(groupName) ??
         _currentSelectedName(groupName);
     profilesAction.updateCurrentSelectedMap(groupName, proxyName);
+    final persistentState = ref.read(persistentProxyProvider);
+    final persistentOk = persistentState.status.controllerOk;
+    if (persistentOk) {
+      final synced = await PersistentApi.selectProxy(
+        groupName,
+        proxyName,
+        secret: persistentState.settings.secret,
+      );
+      if (synced && ref.read(appSettingProvider).closeConnections) {
+        unawaited(
+          PersistentApi.closeConnections(
+            secret: persistentState.settings.secret,
+          ),
+        );
+      }
+      if (ref.read(coreStatusProvider) != CoreStatus.connected) {
+        if (!synced) {
+          profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
+          dialogs.showBanner(
+            currentAppLocalizations.changeProxyFailedTip,
+            level: BannerLevel.error,
+          );
+        } else {
+          ref.read(routeTrackerProvider.notifier).markPicked();
+        }
+        return;
+      }
+    }
     final sync = ref.read(coreStateSyncProvider);
     final bool changed;
     sync.selectStarted(groupName);

@@ -42,6 +42,17 @@ class _AndroidContainerState extends ConsumerState<AndroidManager>
         app?.initShortcuts();
       }
     });
+    ref.listenManual(appVisibleProvider, (prev, next) {
+      if (prev == false && next == true) {
+        unawaited(ref.read(persistentProxyProvider.notifier).reconcile());
+      }
+    });
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(commonActionProvider);
+        unawaited(ref.read(persistentProxyProvider.notifier).reconcile());
+      }
+    });
     ref.listenManual(sharedStateProvider, (prev, next) {
       if (prev != next) {
         debouncer.call(FunctionTag.saveSharedFile, () async {

@@ -9374,6 +9374,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
+
+  /// No description provided for @persistentProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Root Persistent Proxy'**
+  String get persistentProxy;
+
+  /// No description provided for @persistentProxyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Run an independent TPROXY core as root without VPN icon'**
+  String get persistentProxyDesc;
+
+  /// No description provided for @persistentProxyEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Persistent Proxy'**
+  String get persistentProxyEnable;
+
+  /// No description provided for @persistentProxyApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Persistent Proxy Apps'**
+  String get persistentProxyApps;
+
+  /// No description provided for @persistentProxyBlockQuic.
+  ///
+  /// In en, this message translates to:
+  /// **'Block QUIC (UDP 443)'**
+  String get persistentProxyBlockQuic;
+
+  /// No description provided for @persistentProxyBlockIpv6.
+  ///
+  /// In en, this message translates to:
+  /// **'Block IPv6 Leak'**
+  String get persistentProxyBlockIpv6;
+
+  /// No description provided for @persistentProxyClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Rules & Stop Core'**
+  String get persistentProxyClean;
+
+  /// No description provided for @persistentProxyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime Status'**
+  String get persistentProxyStatus;
+
+  /// No description provided for @persistentProxyRootUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Root access is unavailable'**
+  String get persistentProxyRootUnavailable;
+
+  /// No description provided for @persistentProxyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Root Active'**
+  String get persistentProxyRunning;
 }
 
 class _AppLocalizationsDelegate

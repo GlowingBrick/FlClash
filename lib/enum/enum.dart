@@ -458,6 +458,7 @@ enum DashboardWidget {
   networkSpeed,
   outboundMode,
   vpnButton(platforms: [SupportPlatform.Android]),
+  persistentProxy(platforms: [SupportPlatform.Android]),
   networkTakeover(platforms: desktopPlatforms),
   serviceStatus,
   profiles,

@@ -5055,4 +5055,34 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get persistentProxy => 'Root 常驻透明代理';
+
+  @override
+  String get persistentProxyDesc => '以 Root 身份常驻运行独立 TPROXY 核心，无状态栏 VPN 图标';
+
+  @override
+  String get persistentProxyEnable => '启用常驻透明代理';
+
+  @override
+  String get persistentProxyApps => '常驻代理应用列表';
+
+  @override
+  String get persistentProxyBlockQuic => '阻断 QUIC (UDP 443)';
+
+  @override
+  String get persistentProxyBlockIpv6 => '阻断 IPv6 流量防泄漏';
+
+  @override
+  String get persistentProxyClean => '强制清理规则并停止核心';
+
+  @override
+  String get persistentProxyStatus => '底层运行状态';
+
+  @override
+  String get persistentProxyRootUnavailable => '未检测到 Root 权限';
+
+  @override
+  String get persistentProxyRunning => 'Root 常驻中';
 }

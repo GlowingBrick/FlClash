@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import androidx.core.content.getSystemService
 import com.follow.clash.common.AccessControlMode
 import com.follow.clash.common.GlobalState
+import com.follow.clash.common.PersistentConfigStore
 import com.follow.clash.common.RunId
 import com.follow.clash.common.R as CommonR
 import com.follow.clash.core.Core
@@ -146,26 +147,43 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
             establish()?.detachFd()
                 ?: error("VPN establishment was rejected by the system")
         }
+        val usePersistentCore = PersistentConfigStore.isPersistentTunSocketReady(this)
+        val tunSocketPath = PersistentConfigStore.tunSocketPath(this)
         return object : Tunnel {
             override fun attach() {
-                Core.startTun(
-                    fd = fd,
-                    protect = this@VpnService::protect,
-                    resolveUid = this@VpnService::resolveUid,
-                    resolvePackage = this@VpnService::resolvePackage,
-                    options = TunOptions(
+                if (usePersistentCore) {
+                    TunSocketClient.startTun(
+                        socketPath = tunSocketPath,
+                        fd = fd,
                         mtu = options.tunMtu,
                         address = options.tunAddress,
                         dns = options.tunDns,
                         congestionController = options.congestionController,
-                    ),
-                )
+                    )
+                } else {
+                    Core.startTun(
+                        fd = fd,
+                        protect = this@VpnService::protect,
+                        resolveUid = this@VpnService::resolveUid,
+                        resolvePackage = this@VpnService::resolvePackage,
+                        options = TunOptions(
+                            mtu = options.tunMtu,
+                            address = options.tunAddress,
+                            dns = options.tunDns,
+                            congestionController = options.congestionController,
+                        ),
+                    )
+                }
             }
 
             override fun discard() = ParcelFileDescriptor.adoptFd(fd).close()
 
             override fun detach() {
-                Core.stopTun()
+                if (usePersistentCore) {
+                    TunSocketClient.stopTun(tunSocketPath)
+                } else {
+                    Core.stopTun()
+                }
             }
         }
     }
@@ -192,17 +210,27 @@ class VpnService : SystemVpnService(), ManagedService, RunResources {
     }
 
     private fun Builder.configureAccessControl(options: VpnOptions) {
+        val persistentPackages = if (PersistentConfigStore.isPersistentTunSocketReady(this@VpnService)) {
+            PersistentConfigStore.packages
+        } else {
+            emptySet()
+        }
         val accessControl = options.accessControlProps
-        if (!accessControl.enable) return
+        if (!accessControl.enable) {
+            (persistentPackages - packageName).forEach { name ->
+                addApplication(name, ::addDisallowedApplication)
+            }
+            return
+        }
         when (accessControl.mode) {
             AccessControlMode.ACCEPT_SELECTED -> {
-                (accessControl.acceptList + packageName).forEach { name ->
+                ((accessControl.acceptList - persistentPackages) + packageName).forEach { name ->
                     addApplication(name, ::addAllowedApplication)
                 }
             }
 
             AccessControlMode.REJECT_SELECTED -> {
-                (accessControl.rejectList - packageName).forEach { name ->
+                ((accessControl.rejectList + persistentPackages) - packageName).forEach { name ->
                     addApplication(name, ::addDisallowedApplication)
                 }
             }

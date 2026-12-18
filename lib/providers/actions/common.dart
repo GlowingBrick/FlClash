@@ -4,16 +4,26 @@ part of '../action.dart';
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
   StreamSubscription<TrafficSample>? _trafficSubscription;
+  StreamSubscription<PersistentTrafficSample>? _persistentTrafficSub;
   var _trafficFeed = TrafficFeed.off;
 
   @override
   void build() {
-    ref.onDispose(() => _trafficSubscription?.cancel());
+    ref.onDispose(() {
+      _trafficSubscription?.cancel();
+      _persistentTrafficSub?.cancel();
+    });
     ref.listen(coreStatusProvider, (_, _) => _syncTrafficFeed());
+    ref.listen(appVisibleProvider, (_, _) => _syncTrafficFeed());
+    ref.listen(
+      persistentProxyProvider.select((s) => s.status.controllerOk),
+      (_, _) => _syncTrafficFeed(),
+    );
     ref.listen(
       appSettingProvider.select((state) => state.onlyStatisticsProxy),
       (_, _) => _syncTrafficFeed(),
     );
+    Future.microtask(_syncTrafficFeed);
   }
 
   void toggleRunning() {
@@ -79,6 +89,32 @@ class CommonAction extends _$CommonAction {
   void _syncTrafficFeed() {
     unawaited(_trafficSubscription?.cancel());
     _trafficSubscription = null;
+    unawaited(_persistentTrafficSub?.cancel());
+    _persistentTrafficSub = null;
+    final persistentState = ref.read(persistentProxyProvider);
+    final wantPersistentFeed =
+        persistentState.status.controllerOk &&
+        (_trafficFeed != TrafficFeed.off || ref.read(appVisibleProvider));
+    if (wantPersistentFeed) {
+      _persistentTrafficSub = PersistentApi.watchTraffic(
+        secret: persistentState.settings.secret,
+      ).listen(
+        (sample) {
+          ref
+              .read(trafficsProvider.notifier)
+              .addTraffic(trafficOf(sample.up, sample.down));
+          ref.read(totalTrafficProvider.notifier).value = trafficOf(
+            sample.upTotal,
+            sample.downTotal,
+          );
+        },
+        onError: (Object error) => commonPrint.log(
+          'persistent traffic feed error: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        ),
+      );
+      return;
+    }
     if (_trafficFeed == TrafficFeed.off ||
         ref.read(coreStatusProvider) != CoreStatus.connected) {
       return;

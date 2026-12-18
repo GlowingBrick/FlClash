@@ -2,8 +2,10 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/config/persistent_proxy.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
+import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/shapes/shapes.dart';
@@ -225,6 +227,44 @@ class VpnTile extends ConsumerWidget {
   }
 }
 
+class PersistentProxyTile extends ConsumerWidget {
+  const PersistentProxyTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final metrics = _tileMetricsOf(DashboardDensityScope.of(context));
+    final state = ref.watch(persistentProxyProvider);
+    final enabled = state.settings.enabled;
+    return DashboardCard(
+      padding: EdgeInsets.zero,
+      child: DashboardSwitchRow(
+        glyph: AppGlyphs.lock,
+        title: 'Root',
+        subtitle: metrics.subtitle
+            ? enabled
+                  ? '${state.settings.packages.length} Apps'
+                  : appLocalizations.disabled
+            : null,
+        value: enabled,
+        iconSize: metrics.icon,
+        padding: metrics.padding,
+        radius: metrics.radius,
+        color: Colors.transparent,
+        onTap: () => BaseNavigator.pushOverSheet(
+          context,
+          const PersistentProxyView(),
+        ),
+        onChanged: state.busy
+            ? null
+            : (value) => ref
+                  .read(persistentProxyProvider.notifier)
+                  .setEnabled(value),
+      ),
+    );
+  }
+}
+
 class VpnCard extends ConsumerWidget {
   const VpnCard({super.key});
 
@@ -287,6 +327,85 @@ class VpnCard extends ConsumerWidget {
             value: enabled,
             semanticLabel: 'VPN',
             onChanged: change,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PersistentProxyCard extends ConsumerWidget {
+  const PersistentProxyCard({super.key});
+
+  static const _iconSize = 48.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final colors = DashboardColors.of(context);
+    final state = ref.watch(persistentProxyProvider);
+    final enabled = state.settings.enabled;
+    final subtitle = enabled
+        ? (state.status.coreAlive
+              ? '${state.settings.packages.length} Apps • PID ${state.status.corePid ?? '-'}'
+              : appLocalizations.enabled)
+        : appLocalizations.disabled;
+    return DashboardCard(
+      semanticLabel: appLocalizations.persistentProxy,
+      padding: dashboardCardPadding(
+        DashboardDensityScope.of(context),
+      ).copyWith(top: 16, bottom: 16),
+      onTap: () => BaseNavigator.pushOverSheet(
+        context,
+        const PersistentProxyView(),
+      ),
+      child: Row(
+        spacing: 14,
+        children: [
+          ShapeBadge(
+            shape: enabled
+                ? MaterialShapes.cookie6Sided
+                : MaterialShapes.circle,
+            color: enabled ? colorScheme.primary : colors.tone,
+            size: _iconSize,
+            child: GlyphIcon(
+              AppGlyphs.lock,
+              size: 22,
+              color: enabled
+                  ? colorScheme.onPrimary
+                  : colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appLocalizations.persistentProxy,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.callout.of(context, emphasized: true),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.footnote
+                      .of(context)
+                      .copyWith(color: colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          DashboardSwitch(
+            value: enabled,
+            semanticLabel: appLocalizations.persistentProxy,
+            onChanged: state.busy
+                ? null
+                : (value) => ref
+                      .read(persistentProxyProvider.notifier)
+                      .setEnabled(value),
           ),
         ],
       ),

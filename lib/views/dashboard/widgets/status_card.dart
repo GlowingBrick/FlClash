@@ -64,6 +64,11 @@ class StatusCard extends ConsumerWidget {
       appSettingProvider.select((state) => state.statusCardExitAddress),
     );
     final running = ref.watch(isStartProvider);
+    final persistentActive = ref.watch(
+      persistentProxyProvider.select(
+        (s) => s.status.coreAlive && s.status.rulesActive,
+      ),
+    );
     final suspended = running && ref.watch(servicePausedProvider);
     final active =
         ref.watch(
@@ -78,7 +83,11 @@ class StatusCard extends ConsumerWidget {
     final metrics = statusMetricsOf(density);
     final button = _buttonOf(style, density);
     final shape = AppShape.all(dashboardCardRadius(density));
-    final header = StatusCardHeader(running: running, suspended: suspended);
+    final header = StatusCardHeader(
+      running: running,
+      suspended: suspended,
+      persistentActive: persistentActive,
+    );
     final content = Stack(
       children: [
         Positioned.fill(
@@ -157,10 +166,12 @@ class StatusCardHeader extends StatelessWidget {
     super.key,
     required this.running,
     required this.suspended,
+    this.persistentActive = false,
   });
 
   final bool running;
   final bool suspended;
+  final bool persistentActive;
 
   @override
   Widget build(BuildContext context) {
@@ -169,11 +180,19 @@ class StatusCardHeader extends StatelessWidget {
         ? (appLocalizations.suspended, DashboardChipTone.warn)
         : running
         ? (appLocalizations.running, DashboardChipTone.ok)
+        : persistentActive
+        ? (appLocalizations.persistentProxyRunning, DashboardChipTone.ok)
         : (appLocalizations.notRunning, DashboardChipTone.idle);
     return DashboardCardHeader(
       glyph: AppGlyphs.status,
       title: appLocalizations.status,
-      leading: [DashboardChip(label: label, tone: tone, dot: running)],
+      leading: [
+        DashboardChip(
+          label: label,
+          tone: tone,
+          dot: running || persistentActive,
+        ),
+      ],
       scalesDown: true,
     );
   }

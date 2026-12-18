@@ -13,10 +13,17 @@ val localProperties = Properties().apply {
     }
 }
 
-val releaseStoreFile = file("keystore.jks")
-val releaseStorePassword = localProperties.getProperty("storePassword")
-val releaseKeyAlias = localProperties.getProperty("keyAlias")
-val releaseKeyPassword = localProperties.getProperty("keyPassword")
+val keyProperties = Properties().apply {
+    val keyPropertiesFile = rootProject.file("key.properties")
+    if (keyPropertiesFile.exists()) {
+        keyPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val releaseStoreFile = keyProperties.getProperty("storeFile")?.let { file(it) } ?: file("keystore.jks")
+val releaseStorePassword = keyProperties.getProperty("storePassword") ?: localProperties.getProperty("storePassword")
+val releaseKeyAlias = keyProperties.getProperty("keyAlias") ?: localProperties.getProperty("keyAlias")
+val releaseKeyPassword = keyProperties.getProperty("keyPassword") ?: localProperties.getProperty("keyPassword")
 val hasReleaseSigning = releaseStoreFile.exists() &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&

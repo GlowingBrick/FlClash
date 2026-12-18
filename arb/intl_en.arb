@@ -1748,5 +1748,15 @@
   },
   "trustSubscription": "Trust this subscription",
   "trustSubscriptionDesc": "A trusted subscription keeps its inbounds, which may be open to your local network without authentication. Trust only your own config or a source you trust.",
-  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}"
+  "ignoredInbounds": "{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}",
+  "persistentProxy": "Root Persistent Proxy",
+  "persistentProxyDesc": "Run an independent TPROXY core as root without VPN icon",
+  "persistentProxyEnable": "Enable Persistent Proxy",
+  "persistentProxyApps": "Persistent Proxy Apps",
+  "persistentProxyBlockQuic": "Block QUIC (UDP 443)",
+  "persistentProxyBlockIpv6": "Block IPv6 Leak",
+  "persistentProxyClean": "Clean Rules & Stop Core",
+  "persistentProxyStatus": "Runtime Status",
+  "persistentProxyRootUnavailable": "Root access is unavailable",
+  "persistentProxyRunning": "Root Active"
 }

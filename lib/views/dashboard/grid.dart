@@ -18,6 +18,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkSpeed ||
     DashboardWidget.outboundMode ||
     DashboardWidget.vpnButton ||
+    DashboardWidget.persistentProxy ||
     DashboardWidget.networkTakeover => true,
     DashboardWidget.serviceStatus ||
     DashboardWidget.profiles ||
@@ -33,6 +34,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkSpeed => heights.top,
     DashboardWidget.outboundMode ||
     DashboardWidget.vpnButton ||
+    DashboardWidget.persistentProxy ||
     DashboardWidget.networkTakeover => heights.control,
     DashboardWidget.serviceStatus ||
     DashboardWidget.profiles ||
@@ -47,6 +49,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkSpeed ||
     DashboardWidget.outboundMode ||
     DashboardWidget.vpnButton ||
+    DashboardWidget.persistentProxy ||
     DashboardWidget.networkTakeover => false,
     DashboardWidget.currentOutbound ||
     DashboardWidget.serviceStatus ||
@@ -79,6 +82,7 @@ extension DashboardWidgetGrid on DashboardWidget {
       ),
       DashboardWidget.outboundMode => const OutboundModeBar(),
       DashboardWidget.vpnButton => const VpnTile(),
+      DashboardWidget.persistentProxy => const PersistentProxyTile(),
       DashboardWidget.networkTakeover => pair(
         const NetworkTakeoverTile(TakeoverSwitch.systemProxy),
         const NetworkTakeoverTile(TakeoverSwitch.tun),
