@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/persistent.dart';
 import 'package:fl_clash/plugins/persistent_api.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -205,7 +206,7 @@ class PersistentProxyController extends Notifier<PersistentProxyState> {
     map['interface-name'] = '';
     map['tcp-concurrent'] = true;
     map['keep-alive-interval'] = 20;
-    map['external-controller'] = '127.0.0.1:9090';
+    map['external-controller'] = PersistentApi.controllerAddr;
     map['secret'] = secret;
     map['tun'] = {'enable': false};
 
@@ -234,13 +235,27 @@ class PersistentProxyController extends Notifier<PersistentProxyState> {
   }
 
   Future<void> _syncAllSelectedProxies(String secret) async {
+    await PersistentApi.setMode(
+      ref.read(patchClashConfigProvider).mode,
+      secret: secret,
+    );
     final profile = ref.read(currentProfileProvider);
     if (profile == null) {
       return;
     }
     for (final entry in profile.selectedMap.entries) {
       if (entry.value.isNotEmpty) {
-        await PersistentApi.selectProxy(entry.key, entry.value, secret: secret);
+        final ok = await PersistentApi.selectProxy(
+          entry.key,
+          entry.value,
+          secret: secret,
+        );
+        if (!ok) {
+          commonPrint.log(
+            'persistent sync proxy failed: ${entry.key} -> ${entry.value}',
+            logLevel: LogLevel.warning,
+          );
+        }
       }
     }
   }

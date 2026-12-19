@@ -7,7 +7,8 @@ import 'package:fl_clash/enum/enum.dart';
 typedef PersistentTrafficSample = ({int up, int down, int upTotal, int downTotal});
 
 class PersistentApi {
-  static const _baseUrl = 'http://127.0.0.1:9090';
+  static const controllerAddr = '127.0.0.1:19090';
+  static const _baseUrl = 'http://$controllerAddr';
 
   static HttpClient _directClient() {
     final client = HttpClient()

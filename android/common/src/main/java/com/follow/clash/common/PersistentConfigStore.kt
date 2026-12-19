@@ -8,6 +8,8 @@ import java.io.File
  * (including boot restore and VpnService) can read them without starting Flutter.
  */
 object PersistentConfigStore {
+    const val CONTROLLER_ADDR = "127.0.0.1:19090"
+
     private const val PREFS_NAME = "flclash_persistent_proxy"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_PACKAGES = "packages"

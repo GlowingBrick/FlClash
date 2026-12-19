@@ -132,7 +132,7 @@ object PersistentProxyManager {
             "--marker",
             "libconcord_daemon.so",
             "--controller",
-            "127.0.0.1:9090",
+            PersistentConfigStore.CONTROLLER_ADDR,
             "--secret",
             secret,
         )
@@ -166,6 +166,49 @@ object PersistentProxyManager {
         )
     }
 
+    private fun awaitControllerReady(context: Context, timeoutMs: Long = 3000): PersistentStatus {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var st = statusLocked(context)
+        while (st.coreAlive && !st.controllerOk && System.currentTimeMillis() < deadline) {
+            Thread.sleep(150)
+            st = statusLocked(context)
+        }
+        return st
+    }
+
+    private fun startCoreLocked(context: Context): Result<com.google.gson.JsonObject> {
+        val coreBin = nativeBin(context, "libconcord_daemon.so")
+        return execHelper(
+            context,
+            "start-core",
+            "--bin",
+            coreBin.absolutePath,
+            "--config",
+            PersistentConfigStore.configFilePath(context),
+            "--home",
+            PersistentConfigStore.homeDirPath(context),
+            "--pidfile",
+            PersistentConfigStore.pidFilePath(context),
+            "--log",
+            PersistentConfigStore.logFilePath(context),
+            "--tun-socket",
+            PersistentConfigStore.tunSocketPath(context),
+            "--tun-uid",
+            Process.myUid().toString(),
+        )
+    }
+
+    private fun stopCoreLocked(context: Context) {
+        execHelper(
+            context,
+            "stop-core",
+            "--pidfile",
+            PersistentConfigStore.pidFilePath(context),
+            "--marker",
+            "libconcord_daemon.so",
+        )
+    }
+
     suspend fun enable(
         configYaml: String,
         packages: List<String>,
@@ -182,25 +225,7 @@ object PersistentProxyManager {
             PersistentConfigStore.blockIpv6 = blockIpv6
             PersistentConfigStore.secret = secret
 
-            val coreBin = nativeBin(context, "libconcord_daemon.so")
-            val startRes = execHelper(
-                context,
-                "start-core",
-                "--bin",
-                coreBin.absolutePath,
-                "--config",
-                PersistentConfigStore.configFilePath(context),
-                "--home",
-                PersistentConfigStore.homeDirPath(context),
-                "--pidfile",
-                PersistentConfigStore.pidFilePath(context),
-                "--log",
-                PersistentConfigStore.logFilePath(context),
-                "--tun-socket",
-                PersistentConfigStore.tunSocketPath(context),
-                "--tun-uid",
-                Process.myUid().toString(),
-            )
+            val startRes = startCoreLocked(context)
             if (startRes.isFailure) {
                 PersistentConfigStore.enabled = false
                 return@withLock PersistentStatus(
@@ -231,7 +256,7 @@ object PersistentProxyManager {
                     error = applyRes.exceptionOrNull()?.message,
                 )
             }
-            statusLocked(context)
+            awaitControllerReady(context)
         }
     }
 
@@ -341,14 +366,21 @@ object PersistentProxyManager {
                     if (!desiredOn) {
                         execHelper(context, "clean")
                         if (ServiceState.runState.value == RunState.STOPPED) {
-                            execHelper(
-                                context,
-                                "stop-core",
-                                "--pidfile",
-                                PersistentConfigStore.pidFilePath(context),
-                                "--marker",
-                                "libconcord_daemon.so",
-                            )
+                            stopCoreLocked(context)
+                        }
+                    } else if (!st.controllerOk && configYaml != null) {
+                        val cfgFile = File(PersistentConfigStore.configFilePath(context))
+                        val hasCurrentAddr = cfgFile.exists() &&
+                            runCatching { cfgFile.readText() }.getOrDefault("")
+                                .contains(PersistentConfigStore.CONTROLLER_ADDR)
+                        if (!hasCurrentAddr) {
+                            stopCoreLocked(context)
+                            writeConfigAtomic(context, configYaml)
+                            if (startCoreLocked(context).isSuccess) {
+                                applyLocked(context, desiredPackages, blockQuic, blockIpv6)
+                                fixHomeOwnership(context)
+                                return@withLock awaitControllerReady(context)
+                            }
                         }
                     } else if (st.activeUids.toSet() != desiredUids.toSet()) {
                         applyLocked(context, desiredPackages, blockQuic, blockIpv6)
@@ -364,27 +396,10 @@ object PersistentProxyManager {
                 !st.coreAlive && !st.rulesActive -> {
                     if (desiredOn && configYaml != null && File(PersistentConfigStore.configFilePath(context)).exists()) {
                         writeConfigAtomic(context, configYaml)
-                        val coreBin = nativeBin(context, "libconcord_daemon.so")
-                        if (execHelper(
-                                context,
-                                "start-core",
-                                "--bin",
-                                coreBin.absolutePath,
-                                "--config",
-                                PersistentConfigStore.configFilePath(context),
-                                "--home",
-                                PersistentConfigStore.homeDirPath(context),
-                                "--pidfile",
-                                PersistentConfigStore.pidFilePath(context),
-                                "--log",
-                                PersistentConfigStore.logFilePath(context),
-                                "--tun-socket",
-                                PersistentConfigStore.tunSocketPath(context),
-                                "--tun-uid",
-                                Process.myUid().toString(),
-                            ).isSuccess
-                        ) {
+                        if (startCoreLocked(context).isSuccess) {
                             applyLocked(context, desiredPackages, blockQuic, blockIpv6)
+                            fixHomeOwnership(context)
+                            return@withLock awaitControllerReady(context)
                         }
                     }
                 }
