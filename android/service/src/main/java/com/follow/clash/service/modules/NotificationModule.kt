@@ -10,16 +10,19 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.getSystemService
 import com.follow.clash.common.Components
 import com.follow.clash.common.GlobalState
+import com.follow.clash.common.PersistentConfigStore
 import com.follow.clash.common.QuickAction
 import com.follow.clash.common.ensureNotificationChannel
 import com.follow.clash.common.quickIntent
 import com.follow.clash.common.receiveBroadcastFlow
 import com.follow.clash.common.startForeground
 import com.follow.clash.common.toPendingIntent
+import com.follow.clash.core.Core
 import com.follow.clash.service.R
 import com.follow.clash.service.ServiceConfig
 import com.follow.clash.service.idleSpeedText
 import com.follow.clash.service.speedTexts
+import com.follow.clash.service.watchPersistentTraffic
 import com.follow.clash.service.models.NotificationParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,7 +74,19 @@ internal class NotificationModule(
                 val params = ServiceConfig.notificationParams
                 params.map { it.onlyStatisticsProxy }
                     .distinctUntilChanged()
-                    .flatMapLatest(::speedTexts)
+                    .flatMapLatest { onlyProxy ->
+                        speedTexts(onlyProxy) { only, onLost, onTraffic ->
+                            if (PersistentConfigStore.isPersistentTunSocketReady(service)) {
+                                watchPersistentTraffic(
+                                    secret = PersistentConfigStore.secret,
+                                    onLost = onLost,
+                                    onTraffic = onTraffic,
+                                )
+                            } else {
+                                Core.watchTraffic(only, onLost, onTraffic)
+                            }
+                        }
+                    }
                     .combine(params) { speedText, current -> current.extended(speedText) }
                     .distinctUntilChanged()
                     .collect(::update)
