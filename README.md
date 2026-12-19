@@ -35,8 +35,8 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
   sheets that snap between heights, and layouts that adapt from phones to desktops, built on the
   [prism_ui](https://github.com/chen08209/prism_ui) component library.
 - **Backup and restore** through WebDAV or a local file.
-- **Platform touches**: a Quick Settings tile, per-app proxy and Android TV support on Android; a tray menu and
-  global hotkeys on the desktop.
+- **Platform touches**: a Quick Settings tile, per-app proxy, optional root persistent TPROXY core (single-core
+  coexistence with classic VPN) and Android TV support on Android; a tray menu and global hotkeys on the desktop.
 - **Open source and ad-free**, licensed under GPL-3.0.
 
 ## Download
